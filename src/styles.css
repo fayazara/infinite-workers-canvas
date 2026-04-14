@@ -1,0 +1,767 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap");
+
+:root {
+  /* Base surfaces — light, paper-flat */
+  --bg:        #f5f5f4;
+  --surface:   #ffffff;
+  --surface-2: #fafaf9;
+  --surface-3: #f0efed;
+
+  /* Borders — thin, definite, no ambiguity */
+  --border:    #e0dfdd;
+  --border-2:  #d0cfcc;
+
+  /* Text */
+  --text:      #1a1a1a;
+  --text-muted:#6b6b6b;
+  --text-dim:  #9b9b9b;
+
+  /* Accent — Cloudflare orange, punchy on light */
+  --accent:    #e8590c;
+  --accent-dim:#fef0e6;
+
+  /* State colors — saturated, flat signals */
+  --pending:   #e8590c;
+  --generating:#ca8a04;
+  --running:   #16a34a;
+  --error:     #dc2626;
+
+  /* Fonts */
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-ui:   "DM Sans", system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Scrollbars ──────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ─── React Flow overrides ────────────────────── */
+.react-flow__renderer { background: var(--bg) !important; }
+.react-flow__background { background-color: var(--bg) !important; }
+.react-flow__background pattern circle { fill: #d4d3d0 !important; }
+
+.react-flow__edge-path {
+  stroke: var(--border-2) !important;
+  stroke-width: 1.5 !important;
+}
+
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--accent) !important;
+}
+
+.react-flow__edge-path-selector {
+  stroke: transparent !important;
+  stroke-width: 20px;
+}
+
+.react-flow__handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: var(--surface) !important;
+  border: 1.5px solid var(--border-2) !important;
+  border-radius: 2px !important;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.react-flow__handle:hover,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.react-flow__attribution { display: none; }
+
+.react-flow__controls {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.react-flow__controls-button {
+  background: var(--surface) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-muted) !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--surface-3) !important;
+  color: var(--text) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+  max-width: 12px !important;
+  max-height: 12px !important;
+}
+
+.react-flow__minimap {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* ─── Worker Node ─────────────────────────────── */
+.worker-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  position: relative;
+  transition: border-color 0.2s;
+  min-width: 340px;
+  max-width: 380px;
+  width: 360px;
+}
+
+.worker-node:hover {
+  border-color: var(--border-2);
+}
+
+/* State variants */
+.worker-node[data-state="pending"] {
+  border: 1.5px dashed var(--pending);
+}
+
+.worker-node[data-state="generating"] {
+  border: 1.5px solid var(--generating);
+}
+
+.worker-node[data-state="running"] {
+  border: 1.5px solid var(--running);
+}
+
+.worker-node[data-state="error"] {
+  border: 1.5px solid var(--error);
+}
+
+/* Node header */
+.worker-node__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 3px 3px 0 0;
+}
+
+.worker-node__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+[data-state="pending"]    .worker-node__status-dot { background: var(--pending); animation: pulse-dot 2s ease-in-out infinite; }
+[data-state="generating"] .worker-node__status-dot { background: var(--generating); animation: pulse-dot 0.8s ease-in-out infinite; }
+[data-state="running"]    .worker-node__status-dot { background: var(--running); }
+[data-state="error"]      .worker-node__status-dot { background: var(--error); }
+[data-state="idle"]       .worker-node__status-dot { background: var(--text-dim); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+.worker-node__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worker-node__badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.worker-node__badge--pending    { color: var(--pending);    background: rgba(232,89,12,0.08);  border: 1px solid rgba(232,89,12,0.18); }
+.worker-node__badge--generating { color: var(--generating); background: rgba(202,138,4,0.08);  border: 1px solid rgba(202,138,4,0.18); }
+.worker-node__badge--running    { color: var(--running);    background: rgba(22,163,74,0.08);  border: 1px solid rgba(22,163,74,0.18); }
+.worker-node__badge--error      { color: var(--error);      background: rgba(220,38,38,0.08);  border: 1px solid rgba(220,38,38,0.18); }
+.worker-node__badge--idle       { color: var(--text-dim);   background: transparent;           border: 1px solid var(--border); }
+
+.worker-node__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.worker-node__action-btn {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: 2px;
+  border: none;
+  background: none;
+  flex-shrink: 0;
+  transition: color 0.15s, background 0.15s;
+}
+
+.worker-node__action-btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.worker-node__action-btn--danger:hover {
+  color: var(--error);
+  background: rgba(220,38,38,0.06);
+}
+
+/* Node body — padded variant for prompt/generating/building */
+.worker-node__body--padded {
+  padding: 10px;
+}
+
+/* ─── Prompt Input ────────────────────────────── */
+.prompt-input {
+  width: 100%;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  transition: border-color 0.15s;
+  line-height: 1.5;
+  min-height: 72px;
+}
+
+.prompt-input::placeholder {
+  color: var(--text-dim);
+}
+
+.prompt-input:focus {
+  border-color: var(--accent);
+}
+
+.prompt-submit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  width: 100%;
+  justify-content: center;
+  transition: opacity 0.15s;
+  letter-spacing: 0.03em;
+}
+
+.prompt-submit:hover { opacity: 0.85; }
+.prompt-submit:active { opacity: 0.7; }
+.prompt-submit:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.prompt-hint {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ─── Code stream (generating state) ──────────── */
+.worker-node__code-stream {
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: auto;
+  max-height: 200px;
+  padding: 10px;
+}
+
+.worker-node__code-stream pre {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* Streaming cursor */
+.code-streaming::after {
+  content: "\25CC";
+  color: var(--generating);
+  animation: blink 0.7s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ─── Code panel (toggle view) ────────────────── */
+.worker-node__code-panel {
+  background: var(--surface-2);
+  overflow: auto;
+  max-height: 280px;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.worker-node__code-panel pre {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ─── Iframe (preview) ────────────────────────── */
+.worker-node__iframe {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+/* ─── Text response (non-HTML) ────────────────── */
+.worker-node__text-response {
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: auto;
+  max-height: 200px;
+  padding: 10px;
+}
+
+.worker-node__text-response pre {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* Active state for code/preview toggle */
+.worker-node__action-btn--active {
+  color: var(--accent) !important;
+  background: var(--accent-dim) !important;
+}
+
+/* ─── OLD IFRAME TOOLBAR (REMOVED) ────────────── */
+/* ─── Logs Panel ──────────────────────────────── */
+.logs-panel {
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.logs-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.logs-panel__entries {
+  max-height: 100px;
+  overflow-y: auto;
+  padding: 6px 10px;
+  background: var(--surface);
+}
+
+.log-entry {
+  display: flex;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.log-entry--error   { color: var(--error); }
+.log-entry--warn    { color: var(--generating); }
+
+.log-entry__level {
+  flex-shrink: 0;
+  width: 24px;
+  text-align: right;
+}
+
+/* ─── Timing Bar ──────────────────────────────── */
+.timing-bar {
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+
+.timing-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timing-item__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.timing-item__value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--running);
+}
+
+/* ─── Canvas Toolbar ──────────────────────────── */
+.canvas-toolbar {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.canvas-toolbar__pill {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px;
+  pointer-events: all;
+}
+
+.canvas-toolbar__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+}
+
+.canvas-toolbar__btn:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.canvas-toolbar__btn--accent {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.canvas-toolbar__btn--accent:hover {
+  color: var(--accent);
+  background: rgba(232,89,12,0.12);
+}
+
+/* ─── Model Picker ────────────────────────────── */
+.model-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.model-picker__select {
+  appearance: none;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 26px 5px 10px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 155px;
+}
+
+.model-picker__select:hover {
+  border-color: var(--border-2);
+}
+
+.model-picker__select:focus {
+  border-color: var(--accent);
+}
+
+.model-picker__icon {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  color: var(--text-dim);
+}
+
+.canvas-toolbar__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+.canvas-toolbar__logo-mark {
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.canvas-toolbar__logo-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  padding-right: 6px;
+  letter-spacing: 0.02em;
+}
+
+/* ─── Node count badge ────────────────────────── */
+.canvas-stats {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.canvas-stats__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvas-stats__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* ─── Hint overlay ────────────────────────────── */
+.canvas-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.canvas-hint__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.canvas-hint__text {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ─── Connection line ─────────────────────────── */
+.connection-line {
+  stroke: var(--accent) !important;
+  stroke-width: 1.5 !important;
+  stroke-dasharray: 5 3;
+  animation: dash-move 0.5s linear infinite;
+}
+
+@keyframes dash-move {
+  to { stroke-dashoffset: -8; }
+}
+
+/* ─── Edge label ──────────────────────────────── */
+.react-flow__edge-textbg {
+  fill: var(--surface) !important;
+}
+
+.react-flow__edge-text {
+  fill: var(--text-dim) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+}
+
+/* ─── Animations ──────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.worker-node {
+  animation: fade-in 0.15s ease-out;
+}
+
+/* ─── Resize handle ───────────────────────────── */
+.react-flow__resize-control {
+  background: var(--border-2) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+/* ─── Selection ───────────────────────────────── */
+.react-flow__nodesselection-rect,
+.react-flow__selection {
+  background: rgba(232,89,12,0.04) !important;
+  border: 1px solid var(--accent) !important;
+  border-radius: 0 !important;
+}
+
+/* ─── Error display ───────────────────────────── */
+.error-display {
+  padding: 10px 12px;
+  background: rgba(220,38,38,0.04);
+  border-top: 1px solid rgba(220,38,38,0.15);
+}
+
+.error-display__text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+/* ─── Spinner ─────────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--border-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ─── Generating state body ───────────────────── */
+.generating-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ─── Output ready badge ──────────────────────── */
+.output-ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: rgba(22,163,74,0.06);
+  border: 1px solid rgba(22,163,74,0.18);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--running);
+}
